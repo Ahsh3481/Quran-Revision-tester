@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quran Memorisation Tester</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  
+
+  <style>
+    body {
+      background-color: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      margin-top: 3rem;
+      max-width: 900px;
+    }
+    h1 {
+      color: #0d6efd;
+      font-weight: 700;
+    }
+    #ayahBox {
+  background: #fff;
+  border-left: 6px solid #03153b;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.08);
+  padding: 2rem;
+  font-size: 1.8rem;
+  text-align: center;
+  min-height: 180px;
+  white-space: pre-line;
+  margin-top: 2rem;
+  color: #222;
+  font-weight: 500; /* medium weight, slightly bold but not too thick */
+  user-select: text;
+
+  /* Added for improved Arabic display */
+  direction: rtl;
+  line-height: 2.8rem;
+}
+
+
+    .ayah-label {
+      font-weight: 600;
+      margin-top: 1.5rem;
+      font-size: 1.2rem;
+      color: #0d6efd;
+    }
+    .fixed-footer-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 768px) {
+      .fixed-footer-buttons {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #f0f2f5;
+        padding: 1rem 0;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+        z-index: 1000;
+        margin-top: 0;
+      }
+      .container {
+        padding-bottom: 100px;
+      }
+    }
+  </style>
+  <script>
+  const surahNames = {
+  1: "Al-Fatiha",
+  2: "Al-Baqarah",
+  3: "Aal-E-Imran",
+  4: "An-Nisa",
+  5: "Al-Maidah",
+  6: "Al-An'am",
+  7: "Al-A'raf",
+  8: "Al-Anfal",
+  9: "At-Tawbah",
+  10: "Yunus",
+  11: "Hud",
+  12: "Yusuf",
+  13: "Ar-Ra'd",
+  14: "Ibrahim",
+  15: "Al-Hijr",
+  16: "An-Nahl",
+  17: "Al-Isra",
+  18: "Al-Kahf",
+  19: "Maryam",
+  20: "Ta-Ha",
+  21: "Al-Anbiya",
+  22: "Al-Hajj",
+  23: "Al-Mu'minun",
+  24: "An-Nur",
+  25: "Al-Furqan",
+  26: "Ash-Shu'ara",
+  27: "An-Naml",
+  28: "Al-Qasas",
+  29: "Al-Ankabut",
+  30: "Ar-Rum",
+  31: "Luqman",
+  32: "As-Sajda",
+  33: "Al-Ahzab",
+  34: "Saba",
+  35: "Fatir",
+  36: "Ya-Sin",
+  37: "As-Saffat",
+  38: "Sad",
+  39: "Az-Zumar",
+  40: "Ghafir",
+  41: "Fussilat",
+  42: "Ash-Shura",
+  43: "Az-Zukhruf",
+  44: "Ad-Dukhan",
+  45: "Al-Jathiya",
+  46: "Al-Ahqaf",
+  47: "Muhammad",
+  48: "Al-Fath",
+  49: "Al-Hujurat",
+  50: "Qaf",
+  51: "Adh-Dhariyat",
+  52: "At-Tur",
+  53: "An-Najm",
+  54: "Al-Qamar",
+  55: "Ar-Rahman",
+  56: "Al-Waqia",
+  57: "Al-Hadid",
+  58: "Al-Mujadila",
+  59: "Al-Hashr",
+  60: "Al-Mumtahina",
+  61: "As-Saff",
+  62: "Al-Jumu'a",
+  63: "Al-Munafiqun",
+  64: "At-Taghabun",
+  65: "At-Talaq",
+  66: "At-Tahrim",
+  67: "Al-Mulk",
+  68: "Al-Qalam",
+  69: "Al-Haqqa",
+  70: "Al-Ma'arij",
+  71: "Nuh",
+  72: "Al-Jinn",
+  73: "Al-Muzzammil",
+  74: "Al-Muddaththir",
+  75: "Al-Qiyama",
+  76: "Al-Insan",
+  77: "Al-Mursalat",
+  78: "An-Naba",
+  79: "An-Nazi'at",
+  80: "Abasa",
+  81: "At-Takwir",
+  82: "Al-Infitar",
+  83: "Al-Mutaffifin",
+  84: "Al-Inshiqaq",
+  85: "Al-Buruj",
+  86: "At-Tariq",
+  87: "Al-Ala",
+  88: "Al-Ghashiya",
+  89: "Al-Fajr",
+  90: "Al-Balad",
+  91: "Ash-Shams",
+  92: "Al-Lail",
+  93: "Ad-Duhaa",
+  94: "Ash-Sharh",
+  95: "At-Tin",
+  96: "Al-Alaq",
+  97: "Al-Qadr",
+  98: "Al-Bayyina",
+  99: "Az-Zalzala",
+  100: "Al-Adiyat",
+  101: "Al-Qaria",
+  102: "At-Takathur",
+  103: "Al-Asr",
+  104: "Al-Humaza",
+  105: "Al-Fil",
+  106: "Quraysh",
+  107: "Al-Ma'un",
+  108: "Al-Kawthar",
+  109: "Al-Kafiroon",
+  110: "An-Nasr",
+  111: "Al-Masad",
+  112: "Al-Ikhlas",
+  113: "Al-Falaq",
+  114: "An-Nas"
+};</script>
+  
+
+
+  </script>
+</head>
+<body>
+  <div class="container">
+    <h1 class="text-center mb-4">Quran Memorisation Tester</h1>
+    <form id="testForm" class="row g-3 align-items-end justify-content-center">
+      <div class="col-md-5">
+        <label for="startSurah" class="form-label fw-semibold">Start Surah</label>
+        <select id="startSurah" class="form-select" required></select>
+      </div>
+      <div class="col-md-5">
+        <label for="endSurah" class="form-label fw-semibold">End Surah</label>
+        <select id="endSurah" class="form-select" required></select>
+      </div>
+      <div class="col-md-12 text-center mt-2">
+        <div class="form-check form-switch d-inline-flex align-items-center justify-content-center gap-2">
+          <input class="form-check-input" type="checkbox" id="showSurahCheckbox" checked>
+          <label class="form-check-label fw-semibold" for="showSurahCheckbox">Show Surah Name and Ayah Number</label>
+        </div>
+      </div>
+      <div class="col-12 text-center mt-3">
+        <button type="submit" class="btn btn-primary px-5">Next Question</button>
+      </div>
+    </form>
+
+    <br>
+    <div id="ayahBox" class="mt-4">Select start and end Surah, then click "Next Question" to begin</div>
+
+  </div>
+
+  <div class="fixed-footer-buttons">
+    <button id="prevBtn" class="btn btn-outline-primary" style="display:none;">← Previous</button>
+    <button id="nextBtn" class="btn btn-outline-primary" style="display:none;">Next →</button>
+  </div>
+
+  <script>
+    let quran = [];
+    let filteredVerses = [];
+    let currentAyahIndex = -1;
+
+    async function loadQuran() {
+      try {
+        const res = await fetch('quran.json');
+        const quranData = await res.json();
+
+        
+        const surahMap = new Map();
+        for (const ayah of Object.values(quranData)) {
+          const surahId = ayah.surah;
+          if (!surahMap.has(surahId)) surahMap.set(surahId, []);
+          surahMap.get(surahId).push(ayah);
+        }
+
+        
+        quran = Array.from(surahMap.entries()).map(([id, verses]) => ({
+          id: Number(id),
+          transliteration: surahNames[id] || `Surah ${id}`,
+          verses: verses.sort((a, b) => a.ayah - b.ayah)
+        }));
+
+        const startSelect = document.getElementById('startSurah');
+        const endSelect = document.getElementById('endSurah');
+        quran.forEach((surah) => {
+          const option1 = document.createElement('option');
+          option1.value = surah.id;
+          option1.textContent = surah.transliteration;
+          startSelect.appendChild(option1);
+          const option2 = document.createElement('option');
+          option2.value = surah.id;
+          option2.textContent = surah.transliteration;
+          endSelect.appendChild(option2);
+        });
+
+        startSelect.value = 1;
+        endSelect.value = quran.length;
+      } catch (error) {
+        document.getElementById('ayahBox').textContent = 'Failed to load Quran data: ' + error.message;
+      }
+    }
+
+    function startTest(event) {
+      event.preventDefault();
+      const startSurah = parseInt(document.getElementById('startSurah').value);
+      const endSurah = parseInt(document.getElementById('endSurah').value);
+      if (startSurah > endSurah) {
+        alert('Start Surah must be less than or equal to End Surah.');
+        return;
+      }
+
+      filteredVerses = [];
+      for (const surah of quran) {
+        if (surah.id >= startSurah && surah.id <= endSurah) {
+          surah.verses.forEach((v) => {
+            filteredVerses.push({
+              text: v.text,
+              surahName: surah.transliteration,
+              ayahNum: v.ayah
+            });
+          });
+        }
+      }
+
+      if (filteredVerses.length === 0) {
+        document.getElementById('ayahBox').textContent = 'No verses found in this Surah range.';
+        toggleButtons(false);
+        return;
+      }
+
+      currentAyahIndex = Math.floor(Math.random() * filteredVerses.length);
+      displayAyah();
+      toggleButtons(true);
+    }
+
+    function displayAyah() {
+      const ayah = filteredVerses[currentAyahIndex];
+      const showSurah = document.getElementById('showSurahCheckbox').checked;
+      document.getElementById('ayahBox').innerHTML = `
+        <div>${ayah.text}</div>
+        ${showSurah ? `<div class="ayah-label">${ayah.surahName} — Ayah ${ayah.ayahNum}</div>` : ''}
+      `;
+      document.getElementById('ayahBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function showNextAyah() {
+      if (currentAyahIndex < filteredVerses.length - 1) {
+        currentAyahIndex++;
+        displayAyah();
+        toggleButtons(true);
+      }
+    }
+
+    function showPrevAyah() {
+      if (currentAyahIndex > 0) {
+        currentAyahIndex--;
+        displayAyah();
+        toggleButtons(true);
+      }
+    }
+
+    function toggleButtons(show) {
+      document.getElementById('prevBtn').style.display = show && currentAyahIndex > 0 ? 'inline-block' : 'none';
+      document.getElementById('nextBtn').style.display = show && currentAyahIndex < filteredVerses.length - 1 ? 'inline-block' : 'none';
+    }
+
+    document.getElementById('testForm').addEventListener('submit', startTest);
+    document.getElementById('nextBtn').addEventListener('click', showNextAyah);
+    document.getElementById('prevBtn').addEventListener('click', showPrevAyah);
+    document.getElementById('showSurahCheckbox').addEventListener('change', displayAyah);
+
+    loadQuran();
+  </script>
+</body>
+</html>
